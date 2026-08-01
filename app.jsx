@@ -813,6 +813,8 @@ function FamilyTree() {
 
   const handlePhoto = async (id, file) => {
     if (!file) return;
+    if (people.find(p => p.id === id)?.gender === "f")
+      return window.alert("حفاظًا على الخصوصية، لا تُرفع صور لأفراد العائلة من الإناث.");
     try {
       const data = await resizeImage(file);
       setPhotos(prev => ({ ...prev, [id]: data }));
@@ -1038,6 +1040,21 @@ function FamilyTree() {
   const treePos = viewMode === "tree" && treeCollapsed ? tidyLayout(treeCollapsed) : null;
   treePosRef.current = treePos || treePosRef.current;
   mainRootRef.current = mainRoot;
+
+  // privacy: photos are never shown (or accepted) for female members
+  const photoOf = (id) => (pmap[id]?.gender === "f" ? null : photos[id]);
+
+  const centerOnSelected = (frac = 0.45) => {
+    if (!selectedId) return;
+    const r = canvasRef.current?.getBoundingClientRect();
+    const w0 = r ? r.width : 900, h0 = r ? r.height : 600;
+    let q = null;
+    if (viewMode === "classic") { const p = pmap[selectedId]; if (p) q = { x: p.x, y: p.y }; }
+    else if (viewMode === "tree") q = (treePos && treePos[selectedId]) || null;
+    else if (viewMode === "focus") q = { x: 0, y: 0 };
+    if (!q) return;
+    setView(v => ({ ...v, tx: w0 / 2 - q.x * v.s, ty: h0 * frac - q.y * v.s }));
+  };
 
   const lineageStr = (id) => {
     const parts = []; let c = id, n = 0;
@@ -1323,8 +1340,8 @@ function FamilyTree() {
                     border: `2px solid ${accent}`, background: "#e9e4d8",
                     display: "grid", placeItems: "center", flexShrink: 0,
                   }}>
-                    {photos[p.id]
-                      ? <img src={photos[p.id]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    {photoOf(p.id)
+                      ? <img src={photoOf(p.id)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       : <span style={{ fontFamily: "'Amiri',serif", fontSize: 26, color: "#8c857a" }}>
                           {p.name?.trim()?.[0] || "؟"}
                         </span>}
@@ -1382,7 +1399,7 @@ function FamilyTree() {
                   const col = treeCollapsed.has(id);
                   return (
                     <React.Fragment key={id}>
-                      <MiniNode C={C} p={p} x={q.x} y={q.y} photo={photos[id]}
+                      <MiniNode C={C} p={p} x={q.x} y={q.y} photo={photoOf(id)}
                         selected={id === selectedId} onTap={(pid) => onNodeClick(pid)} />
                       {spousesOf(id).map((sp, i) => (
                         <div key={sp} onClick={(e) => { e.stopPropagation(); onNodeClick(sp); }}
@@ -1393,8 +1410,8 @@ function FamilyTree() {
                             background: "#f4e9ee", display: "grid", placeItems: "center",
                             cursor: "pointer", zIndex: 2, boxShadow: "0 1px 4px rgba(0,0,0,.15)",
                           }}>
-                          {photos[sp]
-                            ? <img src={photos[sp]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                          {photoOf(sp)
+                            ? <img src={photoOf(sp)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                             : <span style={{ fontFamily: "'Amiri',serif", fontSize: 13, color: "#8c5a70" }}>{pmap[sp]?.name?.[0] || "؟"}</span>}
                         </div>
                       ))}
@@ -1445,7 +1462,7 @@ function FamilyTree() {
               return (<React.Fragment>
                 <svg style={{ position: "absolute", overflow: "visible", width: 1, height: 1, pointerEvents: "none" }}>{paths}</svg>
                 {Object.entries(hgPos).filter(([, q]) => inWorld(q.x, q.y)).map(([id, q]) => (
-                  <MiniNode key={id} C={C} p={pmap[id]} x={q.x} y={q.y} photo={photos[id]}
+                  <MiniNode key={id} C={C} p={pmap[id]} x={q.x} y={q.y} photo={photoOf(id)}
                     selected={id === selectedId} focusCard={id === hgFocus}
                     onTap={(pid) => {
                       if (linkMode) return onNodeClick(pid);
@@ -1495,8 +1512,8 @@ function FamilyTree() {
                             border: `2px ${p.deceased ? "dashed" : "solid"} ${p.gender === "f" ? "#b06a84" : C.goldSoft}`,
                             background: "#e9e4d8", display: "grid", placeItems: "center",
                           }}>
-                            {photos[id]
-                              ? <img src={photos[id]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                            {photoOf(id)
+                              ? <img src={photoOf(id)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                               : <span style={{ fontFamily: "'Amiri',serif", fontSize: 17, color: "#8c857a" }}>{p.name?.[0] || "؟"}</span>}
                           </div>
                           <div style={{ minWidth: 0 }}>
@@ -1557,14 +1574,27 @@ function FamilyTree() {
           {/* zoom controls */}
           {viewMode !== "list" && (
           <div style={{ position: "absolute", bottom: 16, left: 16, display: "flex", flexDirection: "column", gap: 6 }}>
+            {selectedId && visPeople.some(p => p.id === selectedId) && viewMode !== "focus" && (
+              <RoundBtn C={C} onClick={() => centerOnSelected(isMobile && showPanel ? 0.24 : 0.45)}
+                title="توسيط الشخص المحدد">👤</RoundBtn>
+            )}
             <RoundBtn C={C} onClick={() => zoom(1.2)}>+</RoundBtn>
             <RoundBtn C={C} onClick={() => zoom(0.83)}>−</RoundBtn>
             <RoundBtn C={C} onClick={() => {
               const r = canvasRef.current?.getBoundingClientRect();
               const w0 = r ? r.width : 900, h0 = r ? r.height : 600;
               if (viewMode === "tree" && treePos && mainRoot && treePos[mainRoot]) {
-                const s0 = w0 < 700 ? 0.85 : 0.95;
-                setView({ s: s0, tx: w0 / 2 - treePos[mainRoot].x * s0, ty: 70 - treePos[mainRoot].y * s0 });
+                // fit the entire visible tree in the viewport
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                for (const id in treePos) {
+                  const q = treePos[id];
+                  if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
+                  if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;
+                }
+                minX -= 110; maxX += 110; minY -= 90; maxY += 150;
+                const s0 = Math.min(1.1, Math.max(0.08,
+                  Math.min(w0 / (maxX - minX), h0 / (maxY - minY))));
+                setView({ s: s0, tx: w0 / 2 - (minX + maxX) / 2 * s0, ty: h0 / 2 - (minY + maxY) / 2 * s0 });
               } else if (viewMode === "focus") {
                 setView({ s: w0 < 700 ? 0.8 : 0.95, tx: w0 / 2, ty: h0 * 0.42 });
               } else {
@@ -1628,7 +1658,7 @@ function FamilyTree() {
             display: "flex", flexDirection: "column", zIndex: 20,
           }}>
             {isMobile && (
-              <div onClick={() => setShowPanel(false)}
+              <div onClick={() => { setShowPanel(false); if (viewMode !== "list") centerOnSelected(0.45); }}
                 style={{ display: "grid", placeItems: "center", padding: "9px 0 4px", cursor: "pointer", flexShrink: 0 }}>
                 <div style={{ width: 44, height: 5, borderRadius: 3, background: C.border }} />
               </div>
@@ -1649,7 +1679,7 @@ function FamilyTree() {
             <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
               {tab === "view" && (
                 selected ? (
-                  <ProfilePanel C={C} person={selected} photo={photos[selected.id]}
+                  <ProfilePanel C={C} person={selected} photo={photoOf(selected.id)}
                     people={visPeople} pmap={pmap} edges={visEdges} familyMode={familyMode}
                     onEdit={() => setTab("edit")}
                     onUnlock={() => setShowUnlock(true)}
@@ -1665,7 +1695,7 @@ function FamilyTree() {
               )}
               {tab === "edit" && canEdit && (
                 selected ? (
-                  <EditPanel C={C} person={selected} photo={photos[selected.id]}
+                  <EditPanel C={C} person={selected} photo={photoOf(selected.id)}
                     people={visPeople} edges={visEdges} familyMode={familyMode}
                     onName={(v) => updatePerson(selected.id, { name: v })}
                     onNameCommit={(v) => addLog(`تعديل الاسم إلى: ${v}`)}
@@ -1778,7 +1808,7 @@ function FamilyTree() {
                 {[1,2,3].map(r => <circle key={r} cx={ccx} cy={ccy} r={r*RING} fill="none" stroke="#e4dfd4" />)}
                 {ls.map((l,i) => <line key={i} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={C.line} strokeWidth="1.5" />)}
                 {ns.map((n,i) => {
-                  const rr = NR(n.depth), ph = photos[n.id];
+                  const rr = NR(n.depth), ph = photoOf(n.id);
                   return (
                     <g key={i} style={{ cursor: "pointer" }}
                        onClick={() => { if ((kids[n.id]||[]).length) setRadialRoot(n.id); }}>
@@ -2397,10 +2427,16 @@ function EditPanel({ C, person, photo, people, edges, familyMode, onRadial, onNa
           {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             : <span style={{ fontFamily: "'Amiri',serif", fontSize: 40, color: "#8a754a" }}>{person.name?.[0] || "؟"}</span>}
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Btn C={C} onClick={onUpload}>{photo ? "تغيير الصورة" : "رفع صورة"}</Btn>
-          {photo && <Btn C={C} onClick={onRemovePhoto}>حذف الصورة</Btn>}
-        </div>
+        {person.gender === "f" ? (
+          <div style={{ fontSize: 11, color: C.sub, textAlign: "center", lineHeight: 1.7 }}>
+            حفاظًا على الخصوصية، لا تُرفع صور للإناث.
+          </div>
+        ) : (
+          <div style={{ display: "flex", gap: 8 }}>
+            <Btn C={C} onClick={onUpload}>{photo ? "تغيير الصورة" : "رفع صورة"}</Btn>
+            {photo && <Btn C={C} onClick={onRemovePhoto}>حذف الصورة</Btn>}
+          </div>
+        )}
       </div>
 
       {(() => {
@@ -2585,7 +2621,7 @@ function OverlayShell({ C, title, onClose, children }) {
 function StatsOverlay({ C, people, edges, photos, familyMode, onClose }) {
   const sect = { fontSize: 15, color: C.gold, margin: "22px 0 10px", fontWeight: 700, fontFamily: "'Amiri',serif" };
   const deceased = people.filter(p => p.deceased);
-  const withPhoto = people.filter(p => photos[p.id]);
+  const withPhoto = people.filter(p => p.gender !== "f" && photos[p.id]);
   const withDob = people.filter(p => p.dob);
   const males = people.filter(p => p.gender !== "f");
   const females = people.filter(p => p.gender === "f");
@@ -2670,7 +2706,7 @@ function StatsOverlay({ C, people, edges, photos, familyMode, onClose }) {
 }
 
 function GalleryOverlay({ C, people, photos, onClose, onOpen }) {
-  const withPhoto = people.filter(p => photos[p.id]);
+  const withPhoto = people.filter(p => p.gender !== "f" && photos[p.id]);
   return (
     <OverlayShell C={C} title={`معرض صور العائلة (${withPhoto.length})`} onClose={onClose}>
       {withPhoto.length === 0 && (
