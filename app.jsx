@@ -237,6 +237,18 @@ function FamilyTree() {
   const panRef = useRef(null);
   const saveTimer = useRef(null);
 
+  // Escape leaves the profile panel (modals and the photo lightbox handle their own Escape)
+  const escRef = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "Escape" || !escRef.current) return;
+      if (document.querySelector("[data-lightbox]")) return;
+      escRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // test/debug handle (the tree data is public anyway)
   useEffect(() => { window.__ftPeople = people; }, [people]);
 
@@ -1056,6 +1068,14 @@ function FamilyTree() {
     setView(v => ({ ...v, tx: w0 / 2 - q.x * v.s, ty: h0 * frac - q.y * v.s }));
   };
 
+  // leave the profile: hide the panel and land back on that person in the view
+  const closePanel = () => {
+    setShowPanel(false);
+    if (viewMode !== "list") setTimeout(() => centerOnSelected(0.45), 60); // after the canvas resizes
+  };
+
+  escRef.current = (showPanel && !showUnlock && !showStats && !showGallery && !radialRoot) ? closePanel : null;
+
   const lineageStr = (id) => {
     const parts = []; let c = id, n = 0;
     while (primParent[c] && n++ < 4) { c = primParent[c]; if (pmap[c]) parts.push(pmap[c].name); }
@@ -1658,11 +1678,26 @@ function FamilyTree() {
             display: "flex", flexDirection: "column", zIndex: 20,
           }}>
             {isMobile && (
-              <div onClick={() => { setShowPanel(false); if (viewMode !== "list") centerOnSelected(0.45); }}
+              <div onClick={closePanel}
                 style={{ display: "grid", placeItems: "center", padding: "9px 0 4px", cursor: "pointer", flexShrink: 0 }}>
                 <div style={{ width: 44, height: 5, borderRadius: 3, background: C.border }} />
               </div>
             )}
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+              padding: "6px 12px", borderBottom: `1px solid ${C.border}`, flexShrink: 0,
+            }}>
+              <div style={{
+                fontFamily: "'Amiri',serif", fontWeight: 700, fontSize: 16, color: C.parch,
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0,
+              }}>{selected ? selected.name : "الملف الشخصي"}</div>
+              <button onClick={closePanel} aria-label="إغلاق الملف والعودة إلى الشجرة" style={{
+                flexShrink: 0, display: "flex", alignItems: "center", gap: 6,
+                padding: "7px 14px", borderRadius: 16, cursor: "pointer",
+                border: `1px solid ${C.border}`, background: C.panel2, color: C.parch,
+                fontFamily: "'Tajawal'", fontSize: 13, fontWeight: 700,
+              }}>✕ إغلاق</button>
+            </div>
             <div style={{ display: "flex", borderBottom: `1px solid ${C.border}` }}>
               {[
                 ["view", "الملف"], ["edit", "تحرير"],
@@ -1940,7 +1975,7 @@ function PhotoLightbox({ photo, name, onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div onClick={onClose} style={{
+    <div data-lightbox="1" onClick={onClose} style={{
       position: "fixed", inset: 0, background: "rgba(20,18,14,.9)", zIndex: 120,
       display: "grid", placeItems: "center", cursor: "zoom-out",
     }}>
