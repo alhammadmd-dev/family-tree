@@ -320,6 +320,18 @@ function FamilyTree() {
   const panRef = useRef(null);
   const saveTimer = useRef(null);
 
+  // Escape leaves the profile panel (modals and the photo lightbox handle their own Escape)
+  const escRef = useRef(null);
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key !== "Escape" || !escRef.current) return;
+      if (document.querySelector("[data-lightbox]")) return;
+      escRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // test/debug handle (the tree data is public anyway)
   useEffect(() => {
     window.__ftPeople = people;
@@ -1506,6 +1518,13 @@ function FamilyTree() {
       ty: h0 * frac - q.y * v.s
     }));
   };
+
+  // leave the profile: hide the panel and land back on that person in the view
+  const closePanel = () => {
+    setShowPanel(false);
+    if (viewMode !== "list") setTimeout(() => centerOnSelected(0.45), 60); // after the canvas resizes
+  };
+  escRef.current = showPanel && !showUnlock && !showStats && !showGallery && !radialRoot ? closePanel : null;
   const lineageStr = id => {
     const parts = [];
     let c = id,
@@ -1657,7 +1676,7 @@ function FamilyTree() {
       whiteSpace: "nowrap",
       lineHeight: 1
     }
-  }, "آل وزرة"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "\u0622\u0644 \u0648\u0632\u0631\u0629"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontFamily: "'Amiri', serif",
       fontSize: 22,
@@ -1665,12 +1684,12 @@ function FamilyTree() {
       color: C.gold,
       lineHeight: 1.1
     }
-  }, "شجرة العائلة"), /*#__PURE__*/React.createElement("div", {
+  }, "\u0634\u062C\u0631\u0629 \u0627\u0644\u0639\u0627\u0626\u0644\u0629"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11,
       color: C.sub
     }
-  }, visPeople.length, " فرد · ", visEdges.length, " رابط", cloudLive ? " · ☁ مباشر" : ""))), /*#__PURE__*/React.createElement("div", {
+  }, visPeople.length, " \u0641\u0631\u062F \xB7 ", visEdges.length, " \u0631\u0627\u0628\u0637", cloudLive ? " · ☁ مباشر" : ""))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
@@ -1680,10 +1699,10 @@ function FamilyTree() {
     C: C,
     onClick: signOut,
     title: user.email
-  }, (user.displayName || user.email || "").split(" ")[0], " · خروج") : /*#__PURE__*/React.createElement(Btn, {
+  }, (user.displayName || user.email || "").split(" ")[0], " \xB7 \u062E\u0631\u0648\u062C") : /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: signIn
-  }, "تسجيل الدخول")), /*#__PURE__*/React.createElement(Btn, {
+  }, "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644")), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     active: familyMode,
     onClick: () => familyMode ? lockFamily() : setShowUnlock(true)
@@ -1691,10 +1710,10 @@ function FamilyTree() {
     C: C,
     active: showWomenKids,
     onClick: () => setShowWomenKids(!showWomenKids)
-  }, "👶 أبناء البنات", showWomenKids ? "" : ` (${viaWomen.size})`), canEdit && /*#__PURE__*/React.createElement(Btn, {
+  }, "\uD83D\uDC76 \u0623\u0628\u0646\u0627\u0621 \u0627\u0644\u0628\u0646\u0627\u062A", showWomenKids ? "" : ` (${viaWomen.size})`), canEdit && /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => addPerson()
-  }, "+ شخص"), canEdit && /*#__PURE__*/React.createElement(Btn, {
+  }, "+ \u0634\u062E\u0635"), canEdit && /*#__PURE__*/React.createElement(Btn, {
     C: C,
     active: linkMode,
     onClick: () => {
@@ -1707,16 +1726,16 @@ function FamilyTree() {
   }, showPanel ? "إخفاء اللوحة" : "إظهار اللوحة"), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => setShowStats(true)
-  }, "📊 إحصائيات"), /*#__PURE__*/React.createElement(Btn, {
+  }, "\uD83D\uDCCA \u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A"), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => setShowGallery(true)
-  }, "🖼️ معرض"), /*#__PURE__*/React.createElement(Btn, {
+  }, "\uD83D\uDDBC\uFE0F \u0645\u0639\u0631\u0636"), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: exportData
-  }, "تصدير"), (!cloudLive || isAdmin) && /*#__PURE__*/React.createElement(Btn, {
+  }, "\u062A\u0635\u062F\u064A\u0631"), (!cloudLive || isAdmin) && /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => importRef.current?.click()
-  }, "استيراد"), /*#__PURE__*/React.createElement("input", {
+  }, "\u0627\u0633\u062A\u064A\u0631\u0627\u062F"), /*#__PURE__*/React.createElement("input", {
     ref: importRef,
     type: "file",
     accept: "application/json",
@@ -1742,7 +1761,7 @@ function FamilyTree() {
       flexShrink: 0,
       zIndex: 29
     }
-  }, "قاعدة البيانات السحابية جاهزة لكنها فارغة — ارفع الشجرة الحالية لتصبح مشتركة ومباشرة للجميع.", /*#__PURE__*/React.createElement("button", {
+  }, "\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0633\u062D\u0627\u0628\u064A\u0629 \u062C\u0627\u0647\u0632\u0629 \u0644\u0643\u0646\u0647\u0627 \u0641\u0627\u0631\u063A\u0629 \u2014 \u0627\u0631\u0641\u0639 \u0627\u0644\u0634\u062C\u0631\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0644\u062A\u0635\u0628\u062D \u0645\u0634\u062A\u0631\u0643\u0629 \u0648\u0645\u0628\u0627\u0634\u0631\u0629 \u0644\u0644\u062C\u0645\u064A\u0639.", /*#__PURE__*/React.createElement("button", {
     onClick: seedCloudFromCurrent,
     disabled: !photosReady || !!busyMsg,
     style: {
@@ -1776,7 +1795,7 @@ function FamilyTree() {
       flexShrink: 0,
       marginLeft: 2
     }
-  }, "العرض:"), [["tree", "🌳 الشجرة"], ["list", "📋 القائمة"], ["focus", "👤 المحور"], ["classic", "🗺️ الكلاسيكي"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+  }, "\u0627\u0644\u0639\u0631\u0636:"), [["tree", "🌳 الشجرة"], ["list", "📋 القائمة"], ["focus", "👤 المحور"], ["classic", "🗺️ الكلاسيكي"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     onClick: () => setViewMode(k),
     style: {
@@ -1806,7 +1825,7 @@ function FamilyTree() {
       flexShrink: 0,
       zIndex: 29
     }
-  }, "صدرت نسخة رسمية أحدث من الشجرة.", /*#__PURE__*/React.createElement("button", {
+  }, "\u0635\u062F\u0631\u062A \u0646\u0633\u062E\u0629 \u0631\u0633\u0645\u064A\u0629 \u0623\u062D\u062F\u062B \u0645\u0646 \u0627\u0644\u0634\u062C\u0631\u0629.", /*#__PURE__*/React.createElement("button", {
     onClick: applySeedUpdate,
     style: {
       background: C.gold,
@@ -1819,7 +1838,7 @@ function FamilyTree() {
       fontSize: 13,
       fontWeight: 600
     }
-  }, "تحديث الآن"), /*#__PURE__*/React.createElement("button", {
+  }, "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0622\u0646"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setUpdateAvail(false),
     style: {
       background: "transparent",
@@ -1830,7 +1849,7 @@ function FamilyTree() {
       fontSize: 13,
       textDecoration: "underline"
     }
-  }, "لاحقًا")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627\u062D\u0642\u064B\u0627")), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       display: "flex",
@@ -1899,7 +1918,7 @@ function FamilyTree() {
           fontSize: 18,
           whiteSpace: "nowrap"
         }
-      }, "الجيل ", ord[g] || g + 1)));
+      }, "\u0627\u0644\u062C\u064A\u0644 ", ord[g] || g + 1)));
     }
     return bands;
   })(), /*#__PURE__*/React.createElement("svg", {
@@ -2316,7 +2335,7 @@ function FamilyTree() {
         whiteSpace: "nowrap",
         zIndex: 2
       }
-    }, "عرض الملف"));
+    }, "\u0639\u0631\u0636 \u0627\u0644\u0645\u0644\u0641"));
   })()), viewMode === "list" && listOpen && /*#__PURE__*/React.createElement("div", {
     style: {
       position: "absolute",
@@ -2457,13 +2476,13 @@ function FamilyTree() {
       color: C.gold,
       marginBottom: 6
     }
-  }, "ابدأ ببناء شجرة عائلتك"), /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0628\u062F\u0623 \u0628\u0628\u0646\u0627\u0621 \u0634\u062C\u0631\u0629 \u0639\u0627\u0626\u0644\u062A\u0643"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.sub,
       fontSize: 14,
       marginBottom: 16
     }
-  }, "أضف الجد الأكبر ثم ابنِ الفروع منه"), /*#__PURE__*/React.createElement("button", {
+  }, "\u0623\u0636\u0641 \u0627\u0644\u062C\u062F \u0627\u0644\u0623\u0643\u0628\u0631 \u062B\u0645 \u0627\u0628\u0646\u0650 \u0627\u0644\u0641\u0631\u0648\u0639 \u0645\u0646\u0647"), /*#__PURE__*/React.createElement("button", {
     onClick: () => addPerson({
       name: "الجد"
     }),
@@ -2478,7 +2497,7 @@ function FamilyTree() {
       cursor: "pointer",
       fontFamily: "'Tajawal'"
     }
-  }, "+ أضف أول شخص"))), !loading && visPeople.length > 0 && !(isMobile && showPanel) && (viewMode === "classic" || viewMode === "tree" && treePos) && /*#__PURE__*/React.createElement(Minimap, {
+  }, "+ \u0623\u0636\u0641 \u0623\u0648\u0644 \u0634\u062E\u0635"))), !loading && visPeople.length > 0 && !(isMobile && showPanel) && (viewMode === "classic" || viewMode === "tree" && treePos) && /*#__PURE__*/React.createElement(Minimap, {
     C: C,
     people: viewMode === "classic" ? visPeople : Object.entries(treePos).map(([id, q]) => ({
       x: q.x,
@@ -2505,14 +2524,14 @@ function FamilyTree() {
   }, selectedId && visPeople.some(p => p.id === selectedId) && viewMode !== "focus" && /*#__PURE__*/React.createElement(RoundBtn, {
     C: C,
     onClick: () => centerOnSelected(isMobile && showPanel ? 0.24 : 0.45),
-    title: "توسيط الشخص المحدد"
-  }, "👤"), /*#__PURE__*/React.createElement(RoundBtn, {
+    title: "\u062A\u0648\u0633\u064A\u0637 \u0627\u0644\u0634\u062E\u0635 \u0627\u0644\u0645\u062D\u062F\u062F"
+  }, "\uD83D\uDC64"), /*#__PURE__*/React.createElement(RoundBtn, {
     C: C,
     onClick: () => zoom(1.2)
   }, "+"), /*#__PURE__*/React.createElement(RoundBtn, {
     C: C,
     onClick: () => zoom(0.83)
-  }, "−"), /*#__PURE__*/React.createElement(RoundBtn, {
+  }, "\u2212"), /*#__PURE__*/React.createElement(RoundBtn, {
     C: C,
     onClick: () => {
       const r = canvasRef.current?.getBoundingClientRect();
@@ -2560,8 +2579,8 @@ function FamilyTree() {
         });
       }
     },
-    title: "إعادة الضبط"
-  }, "⟳")), /*#__PURE__*/React.createElement("div", {
+    title: "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0636\u0628\u0637"
+  }, "\u27F3")), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "absolute",
       top: 14,
@@ -2571,7 +2590,7 @@ function FamilyTree() {
   }, /*#__PURE__*/React.createElement("input", {
     value: search,
     onChange: e => setSearch(e.target.value),
-    placeholder: "بحث بالاسم…",
+    placeholder: "\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645\u2026",
     style: {
       width: "100%",
       boxSizing: "border-box",
@@ -2648,10 +2667,7 @@ function FamilyTree() {
       zIndex: 20
     }
   }, isMobile && /*#__PURE__*/React.createElement("div", {
-    onClick: () => {
-      setShowPanel(false);
-      if (viewMode !== "list") centerOnSelected(0.45);
-    },
+    onClick: closePanel,
     style: {
       display: "grid",
       placeItems: "center",
@@ -2667,6 +2683,45 @@ function FamilyTree() {
       background: C.border
     }
   })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      padding: "6px 12px",
+      borderBottom: `1px solid ${C.border}`,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Amiri',serif",
+      fontWeight: 700,
+      fontSize: 16,
+      color: C.parch,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      minWidth: 0
+    }
+  }, selected ? selected.name : "الملف الشخصي"), /*#__PURE__*/React.createElement("button", {
+    onClick: closePanel,
+    "aria-label": "\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u062C\u0631\u0629",
+    style: {
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      padding: "7px 14px",
+      borderRadius: 16,
+      cursor: "pointer",
+      border: `1px solid ${C.border}`,
+      background: C.panel2,
+      color: C.parch,
+      fontFamily: "'Tajawal'",
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, "\u2715 \u0625\u063A\u0644\u0627\u0642")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       borderBottom: `1px solid ${C.border}`
@@ -2774,7 +2829,7 @@ function FamilyTree() {
       color: C.sub,
       fontSize: 14
     }
-  }, "لا توجد تعديلات بعد."), revisions.map(r => /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0628\u0639\u062F."), revisions.map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
     style: {
       padding: "10px 0",
@@ -2809,12 +2864,12 @@ function FamilyTree() {
       fontFamily: "'Tajawal'",
       padding: "2px 8px"
     }
-  }, "تراجع"))))), tab === "log" && !cloudLive && /*#__PURE__*/React.createElement("div", null, log.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u062A\u0631\u0627\u062C\u0639"))))), tab === "log" && !cloudLive && /*#__PURE__*/React.createElement("div", null, log.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.sub,
       fontSize: 14
     }
-  }, "لا توجد تعديلات بعد."), log.map(l => /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0628\u0639\u062F."), log.map(l => /*#__PURE__*/React.createElement("div", {
     key: l.id,
     style: {
       padding: "10px 0",
@@ -2910,10 +2965,10 @@ function FamilyTree() {
         color: C.gold,
         fontWeight: 700
       }
-    }, "عرض دائري — فرع ", pmap[radialRoot]?.name), /*#__PURE__*/React.createElement(Btn, {
+    }, "\u0639\u0631\u0636 \u062F\u0627\u0626\u0631\u064A \u2014 \u0641\u0631\u0639 ", pmap[radialRoot]?.name), /*#__PURE__*/React.createElement(Btn, {
       C: C,
       onClick: () => setRadialRoot(null)
-    }, "عودة للشجرة")), /*#__PURE__*/React.createElement("div", {
+    }, "\u0639\u0648\u062F\u0629 \u0644\u0644\u0634\u062C\u0631\u0629")), /*#__PURE__*/React.createElement("div", {
       style: {
         flex: 1,
         overflow: "auto",
@@ -3001,7 +3056,7 @@ function FamilyTree() {
         fontSize: 12,
         padding: "0 0 10px"
       }
-    }, "اضغط أي شخص لجعله المركز · \"عودة للشجرة\" للرجوع"));
+    }, "\u0627\u0636\u063A\u0637 \u0623\u064A \u0634\u062E\u0635 \u0644\u062C\u0639\u0644\u0647 \u0627\u0644\u0645\u0631\u0643\u0632 \xB7 \"\u0639\u0648\u062F\u0629 \u0644\u0644\u0634\u062C\u0631\u0629\" \u0644\u0644\u0631\u062C\u0648\u0639"));
   })(), showUnlock && /*#__PURE__*/React.createElement(UnlockModal, {
     C: C,
     onTry: tryUnlock,
@@ -3055,7 +3110,7 @@ function FamilyTree() {
       fontFamily: "'Amiri',serif",
       fontSize: 20
     }
-  }, "جارٍ التحميل…")));
+  }, "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026")));
 }
 
 // ====================== Sub-components ======================
@@ -3114,7 +3169,7 @@ function PanelHint({
       textAlign: "center",
       marginTop: 30
     }
-  }, "اختر شخصًا من الشجرة لعرض ملفه أو تحريره،", /*#__PURE__*/React.createElement("br", null), "أو اضغط \"+ شخص\" لإضافة فرد جديد.", /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u062E\u062A\u0631 \u0634\u062E\u0635\u064B\u0627 \u0645\u0646 \u0627\u0644\u0634\u062C\u0631\u0629 \u0644\u0639\u0631\u0636 \u0645\u0644\u0641\u0647 \u0623\u0648 \u062A\u062D\u0631\u064A\u0631\u0647\u060C", /*#__PURE__*/React.createElement("br", null), "\u0623\u0648 \u0627\u0636\u063A\u0637 \"+ \u0634\u062E\u0635\" \u0644\u0625\u0636\u0627\u0641\u0629 \u0641\u0631\u062F \u062C\u062F\u064A\u062F.", /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 20,
       fontSize: 12,
@@ -3122,7 +3177,7 @@ function PanelHint({
       textAlign: "right",
       lineHeight: 2
     }
-  }, "· اسحب الخلفية للتنقل", /*#__PURE__*/React.createElement("br", null), "· عجلة الفأرة أو إصبعان للتكبير", /*#__PURE__*/React.createElement("br", null), "· \"ربط شخصين\" لرسم خط بينهما", /*#__PURE__*/React.createElement("br", null), "· \"🔒 الوضع العائلي\" لعرض بيانات التواصل والمواليد"));
+  }, "\xB7 \u0627\u0633\u062D\u0628 \u0627\u0644\u062E\u0644\u0641\u064A\u0629 \u0644\u0644\u062A\u0646\u0642\u0644", /*#__PURE__*/React.createElement("br", null), "\xB7 \u0639\u062C\u0644\u0629 \u0627\u0644\u0641\u0623\u0631\u0629 \u0623\u0648 \u0625\u0635\u0628\u0639\u0627\u0646 \u0644\u0644\u062A\u0643\u0628\u064A\u0631", /*#__PURE__*/React.createElement("br", null), "\xB7 \"\u0631\u0628\u0637 \u0634\u062E\u0635\u064A\u0646\" \u0644\u0631\u0633\u0645 \u062E\u0637 \u0628\u064A\u0646\u0647\u0645\u0627", /*#__PURE__*/React.createElement("br", null), "\xB7 \"\uD83D\uDD12 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A\" \u0644\u0639\u0631\u0636 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0648\u0627\u0644\u0645\u0648\u0627\u0644\u064A\u062F"));
 }
 function LockedHint({
   C,
@@ -3140,7 +3195,7 @@ function LockedHint({
       marginBottom: 14,
       lineHeight: 1.8
     }
-  }, "🔒 ", text, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+  }, "\uD83D\uDD12 ", text, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     onClick: onUnlock,
     style: {
       color: C.gold,
@@ -3148,7 +3203,7 @@ function LockedHint({
       fontWeight: 700,
       textDecoration: "underline"
     }
-  }, "إدخال رمز العائلة")));
+  }, "\u0625\u062F\u062E\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u0639\u0627\u0626\u0644\u0629")));
 }
 function ContactLinks({
   C,
@@ -3161,7 +3216,7 @@ function ContactLinks({
       fontSize: 13,
       color: C.sub
     }
-  }, "لا توجد بيانات تواصل مسجلة.");
+  }, "\u0644\u0627 \u062A\u0648\u062C\u062F \u0628\u064A\u0627\u0646\u0627\u062A \u062A\u0648\u0627\u0635\u0644 \u0645\u0633\u062C\u0644\u0629.");
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -3199,6 +3254,7 @@ function PhotoLightbox({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return /*#__PURE__*/React.createElement("div", {
+    "data-lightbox": "1",
     onClick: onClose,
     style: {
       position: "fixed",
@@ -3242,7 +3298,7 @@ function PhotoLightbox({
       fontSize: 12,
       marginTop: 4
     }
-  }, "اضغط في أي مكان للإغلاق")));
+  }, "\u0627\u0636\u063A\u0637 \u0641\u064A \u0623\u064A \u0645\u0643\u0627\u0646 \u0644\u0644\u0625\u063A\u0644\u0627\u0642")));
 }
 function ProfilePanel({
   C,
@@ -3289,7 +3345,7 @@ function ProfilePanel({
     }
   }, photo ? /*#__PURE__*/React.createElement("div", {
     onClick: () => setZoomPhoto(true),
-    title: "اضغط لعرض الصورة بالحجم الكامل",
+    title: "\u0627\u0636\u063A\u0637 \u0644\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631\u0629 \u0628\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0643\u0627\u0645\u0644",
     style: {
       cursor: "zoom-in",
       textAlign: "center",
@@ -3314,7 +3370,7 @@ function ProfilePanel({
       color: C.sub,
       marginTop: 5
     }
-  }, "🔍 اضغط للتكبير")) : /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDD0D \u0627\u0636\u063A\u0637 \u0644\u0644\u062A\u0643\u0628\u064A\u0631")) : /*#__PURE__*/React.createElement("div", {
     style: {
       width: 96,
       height: 96,
@@ -3364,7 +3420,7 @@ function ProfilePanel({
       borderRadius: 10,
       marginTop: 4
     }
-  }, "كبير السن — أطال الله عمره")), chain.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u0643\u0628\u064A\u0631 \u0627\u0644\u0633\u0646 \u2014 \u0623\u0637\u0627\u0644 \u0627\u0644\u0644\u0647 \u0639\u0645\u0631\u0647")), chain.length > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: C.sub,
@@ -3374,7 +3430,7 @@ function ProfilePanel({
     }
   }, person.name, " ", bin, " ", chain.map(a => a.name).join(" بن ")), person.bio && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "نبذة"), /*#__PURE__*/React.createElement("div", {
+  }, "\u0646\u0628\u0630\u0629"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13.5,
       lineHeight: 2,
@@ -3383,28 +3439,28 @@ function ProfilePanel({
     }
   }, person.bio)), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "الميلاد والعمر"), familyMode ? /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0648\u0627\u0644\u0639\u0645\u0631"), familyMode ? /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 14,
       lineHeight: 1.9
     }
-  }, person.dob ? /*#__PURE__*/React.createElement(React.Fragment, null, "تاريخ الميلاد: ", fmtDate(person.dob), hijriOf(person.dob) ? ` (${hijriOf(person.dob)} تقريبًا)` : "", age != null && !person.deceased ? ` · العمر ${age} سنة تقريبًا` : "") : /*#__PURE__*/React.createElement("span", {
+  }, person.dob ? /*#__PURE__*/React.createElement(React.Fragment, null, "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F: ", fmtDate(person.dob), hijriOf(person.dob) ? ` (${hijriOf(person.dob)} تقريبًا)` : "", age != null && !person.deceased ? ` · العمر ${age} سنة تقريبًا` : "") : /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.sub,
       fontSize: 13
     }
-  }, "لم يُسجل تاريخ الميلاد."), person.deceased && person.dod && /*#__PURE__*/React.createElement("div", null, "سنة الوفاة: ", yearOf(person.dod), hijriOf(person.dod) ? ` (${hijriOf(person.dod)} تقريبًا)` : "", age != null ? ` · عن عمر ${age} سنة تقريبًا` : "")) : /*#__PURE__*/React.createElement(LockedHint, {
+  }, "\u0644\u0645 \u064A\u064F\u0633\u062C\u0644 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F."), person.deceased && person.dod && /*#__PURE__*/React.createElement("div", null, "\u0633\u0646\u0629 \u0627\u0644\u0648\u0641\u0627\u0629: ", yearOf(person.dod), hijriOf(person.dod) ? ` (${hijriOf(person.dod)} تقريبًا)` : "", age != null ? ` · عن عمر ${age} سنة تقريبًا` : "")) : /*#__PURE__*/React.createElement(LockedHint, {
     C: C,
     onUnlock: onUnlock,
-    text: "تواريخ الميلاد تظهر في الوضع العائلي فقط."
+    text: "\u062A\u0648\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A \u0641\u0642\u0637."
   }), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "التواصل"), familyMode ? person.deceased || person.elderly ? poc ? /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0644\u062A\u0648\u0627\u0635\u0644"), familyMode ? person.deceased || person.elderly ? poc ? /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 14,
       lineHeight: 2
     }
-  }, "جهة التواصل: ", /*#__PURE__*/React.createElement("span", {
+  }, "\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644: ", /*#__PURE__*/React.createElement("span", {
     onClick: () => onSelect(poc.id),
     style: {
       color: C.gold,
@@ -3424,16 +3480,16 @@ function ProfilePanel({
       fontSize: 13,
       color: C.sub
     }
-  }, "لم تُحدد جهة تواصل بعد.") : /*#__PURE__*/React.createElement(ContactLinks, {
+  }, "\u0644\u0645 \u062A\u064F\u062D\u062F\u062F \u062C\u0647\u0629 \u062A\u0648\u0627\u0635\u0644 \u0628\u0639\u062F.") : /*#__PURE__*/React.createElement(ContactLinks, {
     C: C,
     person: person
   }) : /*#__PURE__*/React.createElement(LockedHint, {
     C: C,
     onUnlock: onUnlock,
-    text: "بيانات التواصل تظهر في الوضع العائلي فقط."
+    text: "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A \u0641\u0642\u0637."
   }), (spouses.length > 0 || kids.length > 0) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "الأسرة"), /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0644\u0623\u0633\u0631\u0629"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13.5,
       lineHeight: 2
@@ -3446,7 +3502,7 @@ function ProfilePanel({
       color: C.gold,
       cursor: "pointer"
     }
-  }, s.name))), kids.length > 0 && /*#__PURE__*/React.createElement("div", null, "الأبناء (", kids.length, "): ", kids.map((k, i) => /*#__PURE__*/React.createElement("span", {
+  }, s.name))), kids.length > 0 && /*#__PURE__*/React.createElement("div", null, "\u0627\u0644\u0623\u0628\u0646\u0627\u0621 (", kids.length, "): ", kids.map((k, i) => /*#__PURE__*/React.createElement("span", {
     key: k.id
   }, /*#__PURE__*/React.createElement("span", {
     onClick: () => onSelect(k.id),
@@ -3474,10 +3530,10 @@ function ProfilePanel({
       fontSize: 14,
       fontWeight: 600
     }
-  }, "تحرير البيانات"), /*#__PURE__*/React.createElement(Btn, {
+  }, "\u062A\u062D\u0631\u064A\u0631 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A"), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: onRadial
-  }, "عرض دائري")), /*#__PURE__*/React.createElement(ShareButton, {
+  }, "\u0639\u0631\u0636 \u062F\u0627\u0626\u0631\u064A")), /*#__PURE__*/React.createElement(ShareButton, {
     C: C,
     person: person
   }));
@@ -3627,10 +3683,10 @@ function PocPicker({
       cursor: "pointer",
       fontSize: 12
     }
-  }, "إزالة")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("input", {
+  }, "\u0625\u0632\u0627\u0644\u0629")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("input", {
     value: q,
     onChange: e => setQ(e.target.value),
-    placeholder: "ابحث عن اسم جهة التواصل…",
+    placeholder: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0627\u0633\u0645 \u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644\u2026",
     style: {
       width: "100%",
       boxSizing: "border-box",
@@ -3732,7 +3788,7 @@ function SpousePicker({
       color: C.sub,
       marginTop: 6
     }
-  }, "لا نتائج مطابقة داخل الشجرة."));
+  }, "\u0644\u0627 \u0646\u062A\u0627\u0626\u062C \u0645\u0637\u0627\u0628\u0642\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0634\u062C\u0631\u0629."));
 }
 function UnlockModal({
   C,
@@ -3781,14 +3837,14 @@ function UnlockModal({
       color: C.gold,
       marginBottom: 6
     }
-  }, "الوضع العائلي"), /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: C.sub,
       lineHeight: 1.9,
       marginBottom: 14
     }
-  }, "أدخل رمز العائلة لعرض بيانات التواصل وتواريخ الميلاد وأفراد العائلة من النساء."), /*#__PURE__*/React.createElement("input", {
+  }, "\u0623\u062F\u062E\u0644 \u0631\u0645\u0632 \u0627\u0644\u0639\u0627\u0626\u0644\u0629 \u0644\u0639\u0631\u0636 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0648\u062A\u0648\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0648\u0623\u0641\u0631\u0627\u062F \u0627\u0644\u0639\u0627\u0626\u0644\u0629 \u0645\u0646 \u0627\u0644\u0646\u0633\u0627\u0621."), /*#__PURE__*/React.createElement("input", {
     type: "password",
     value: code,
     autoFocus: true,
@@ -3799,7 +3855,7 @@ function UnlockModal({
     onKeyDown: e => {
       if (e.key === "Enter") submit();
     },
-    placeholder: "رمز العائلة",
+    placeholder: "\u0631\u0645\u0632 \u0627\u0644\u0639\u0627\u0626\u0644\u0629",
     style: {
       width: "100%",
       boxSizing: "border-box",
@@ -3819,7 +3875,7 @@ function UnlockModal({
       color: "#c0392b",
       marginBottom: 8
     }
-  }, "رمز غير صحيح، حاول مرة أخرى."), /*#__PURE__*/React.createElement("div", {
+  }, "\u0631\u0645\u0632 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u060C \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
@@ -3852,7 +3908,7 @@ function UnlockModal({
       fontFamily: "'Tajawal'",
       fontSize: 14
     }
-  }, "إلغاء"))));
+  }, "\u0625\u0644\u063A\u0627\u0621"))));
 }
 function AuthGate({
   C,
@@ -3869,7 +3925,7 @@ function AuthGate({
       lineHeight: 2,
       color: C.parch
     }
-  }, "الشجرة الآن مشتركة ومباشرة ☁", /*#__PURE__*/React.createElement("br", null), "للتحرير، سجّل الدخول بحساب Google — تعديلاتك تظهر للجميع باسمك ويمكن التراجع عنها من السجل.", /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
+  }, "\u0627\u0644\u0634\u062C\u0631\u0629 \u0627\u0644\u0622\u0646 \u0645\u0634\u062A\u0631\u0643\u0629 \u0648\u0645\u0628\u0627\u0634\u0631\u0629 \u2601", /*#__PURE__*/React.createElement("br", null), "\u0644\u0644\u062A\u062D\u0631\u064A\u0631\u060C \u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Google \u2014 \u062A\u0639\u062F\u064A\u0644\u0627\u062A\u0643 \u062A\u0638\u0647\u0631 \u0644\u0644\u062C\u0645\u064A\u0639 \u0628\u0627\u0633\u0645\u0643 \u0648\u064A\u0645\u0643\u0646 \u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0639\u0646\u0647\u0627 \u0645\u0646 \u0627\u0644\u0633\u062C\u0644.", /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     onClick: onSignIn,
     style: {
       background: C.gold,
@@ -3883,7 +3939,7 @@ function AuthGate({
       fontWeight: 700,
       marginTop: 8
     }
-  }, "تسجيل الدخول بحساب Google")));
+  }, "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Google")));
 }
 
 // compact avatar node used by the tree and focus views (anchor = avatar center)
@@ -4015,7 +4071,7 @@ function DateSelect({
     }
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "السنة"), years.map(yy => /*#__PURE__*/React.createElement("option", {
+  }, "\u0627\u0644\u0633\u0646\u0629"), years.map(yy => /*#__PURE__*/React.createElement("option", {
     key: yy,
     value: yy
   }, yy))), !yearOnly && /*#__PURE__*/React.createElement("select", {
@@ -4028,7 +4084,7 @@ function DateSelect({
     }
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "الشهر"), AR_MONTHS.map((nm, i) => /*#__PURE__*/React.createElement("option", {
+  }, "\u0627\u0644\u0634\u0647\u0631"), AR_MONTHS.map((nm, i) => /*#__PURE__*/React.createElement("option", {
     key: i,
     value: i + 1
   }, nm))), !yearOnly && /*#__PURE__*/React.createElement("select", {
@@ -4041,7 +4097,7 @@ function DateSelect({
     onChange: e => emit(y, mo, +e.target.value || "")
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "اليوم"), mo ? Array.from({
+  }, "\u0627\u0644\u064A\u0648\u0645"), mo ? Array.from({
     length: daysIn(y, mo)
   }, (_, i) => i + 1).map(dd => /*#__PURE__*/React.createElement("option", {
     key: dd,
@@ -4201,7 +4257,7 @@ function EditPanel({
       textAlign: "center",
       lineHeight: 1.7
     }
-  }, "حفاظًا على الخصوصية، لا تُرفع صور للإناث.") : /*#__PURE__*/React.createElement("div", {
+  }, "\u062D\u0641\u0627\u0638\u064B\u0627 \u0639\u0644\u0649 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629\u060C \u0644\u0627 \u062A\u064F\u0631\u0641\u0639 \u0635\u0648\u0631 \u0644\u0644\u0625\u0646\u0627\u062B.") : /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8
@@ -4212,7 +4268,7 @@ function EditPanel({
   }, photo ? "تغيير الصورة" : "رفع صورة"), photo && /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: onRemovePhoto
-  }, "حذف الصورة"))), (() => {
+  }, "\u062D\u0630\u0641 \u0627\u0644\u0635\u0648\u0631\u0629"))), (() => {
     // spouses who married into the family (no parent link) keep their family name
     const marriedIn = person.gender === "f" || !edges.some(e => e.type !== "spouse" && e.to === person.id) && edges.some(e => e.type === "spouse" && (e.from === person.id || e.to === person.id));
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
@@ -4225,13 +4281,13 @@ function EditPanel({
     }));
   })(), /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "الكنية / اللقب (أبو فلان…)"), /*#__PURE__*/React.createElement("input", {
+  }, "\u0627\u0644\u0643\u0646\u064A\u0629 / \u0627\u0644\u0644\u0642\u0628 (\u0623\u0628\u0648 \u0641\u0644\u0627\u0646\u2026)"), /*#__PURE__*/React.createElement("input", {
     value: person.nickname || "",
     onChange: e => onNickname(e.target.value),
     style: inp
   }), /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "نبذة مختصرة (سيرة، عمل، مواقف تُذكر…)"), /*#__PURE__*/React.createElement("textarea", {
+  }, "\u0646\u0628\u0630\u0629 \u0645\u062E\u062A\u0635\u0631\u0629 (\u0633\u064A\u0631\u0629\u060C \u0639\u0645\u0644\u060C \u0645\u0648\u0627\u0642\u0641 \u062A\u064F\u0630\u0643\u0631\u2026)"), /*#__PURE__*/React.createElement("textarea", {
     value: person.bio || "",
     onChange: e => onBio(e.target.value),
     rows: 4,
@@ -4244,7 +4300,7 @@ function EditPanel({
     }
   }), /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "الجنس"), /*#__PURE__*/React.createElement("select", {
+  }, "\u0627\u0644\u062C\u0646\u0633"), /*#__PURE__*/React.createElement("select", {
     value: person.gender || "m",
     onChange: e => onGender(e.target.value),
     style: {
@@ -4253,10 +4309,10 @@ function EditPanel({
     }
   }, /*#__PURE__*/React.createElement("option", {
     value: "m"
-  }, "ذكر"), /*#__PURE__*/React.createElement("option", {
+  }, "\u0630\u0643\u0631"), /*#__PURE__*/React.createElement("option", {
     value: "f",
     disabled: !familyMode && person.gender !== "f"
-  }, "أنثى")), /*#__PURE__*/React.createElement("label", {
+  }, "\u0623\u0646\u062B\u0649")), /*#__PURE__*/React.createElement("label", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -4274,7 +4330,7 @@ function EditPanel({
       height: 17,
       accentColor: C.gold
     }
-  }), "متوفى (", mercy(person), ")"), /*#__PURE__*/React.createElement("label", {
+  }), "\u0645\u062A\u0648\u0641\u0649 (", mercy(person), ")"), /*#__PURE__*/React.createElement("label", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -4292,28 +4348,28 @@ function EditPanel({
       height: 17,
       accentColor: C.gold
     }
-  }), "كبير السن (يُتواصل معه عبر جهة تواصل)"), familyMode ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }), "\u0643\u0628\u064A\u0631 \u0627\u0644\u0633\u0646 (\u064A\u064F\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0647 \u0639\u0628\u0631 \u062C\u0647\u0629 \u062A\u0648\u0627\u0635\u0644)"), familyMode ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "الميلاد والوفاة"), /*#__PURE__*/React.createElement("label", {
+  }, "\u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0648\u0627\u0644\u0648\u0641\u0627\u0629"), /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "تاريخ الميلاد (السنة تكفي، الشهر واليوم اختياريان)"), /*#__PURE__*/React.createElement(DateSelect, {
+  }, "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F (\u0627\u0644\u0633\u0646\u0629 \u062A\u0643\u0641\u064A\u060C \u0627\u0644\u0634\u0647\u0631 \u0648\u0627\u0644\u064A\u0648\u0645 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0627\u0646)"), /*#__PURE__*/React.createElement(DateSelect, {
     C: C,
     value: person.dob,
     onChange: onDob
   }), person.deceased && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "سنة الوفاة"), /*#__PURE__*/React.createElement(DateSelect, {
+  }, "\u0633\u0646\u0629 \u0627\u0644\u0648\u0641\u0627\u0629"), /*#__PURE__*/React.createElement(DateSelect, {
     C: C,
     value: person.dod,
     onChange: onDod,
     yearOnly: true
   })), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "بيانات التواصل"), /*#__PURE__*/React.createElement(VInput, {
+  }, "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644"), /*#__PURE__*/React.createElement(VInput, {
     C: C,
     field: "whatsapp",
     inputMode: "tel",
-    label: "واتساب (رقم دولي)",
+    label: "\u0648\u0627\u062A\u0633\u0627\u0628 (\u0631\u0642\u0645 \u062F\u0648\u0644\u064A)",
     placeholder: "+9665xxxxxxxx",
     value: contacts.whatsapp,
     onChange: v => onContact("whatsapp", v)
@@ -4321,27 +4377,27 @@ function EditPanel({
     C: C,
     field: "email",
     inputMode: "email",
-    label: "البريد الإلكتروني",
+    label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A",
     placeholder: "name@example.com",
     value: contacts.email,
     onChange: v => onContact("email", v)
   }), /*#__PURE__*/React.createElement(VInput, {
     C: C,
     field: "linkedin",
-    label: "لينكدإن (رابط أو اسم مستخدم)",
-    placeholder: "linkedin.com/in/…",
+    label: "\u0644\u064A\u0646\u0643\u062F\u0625\u0646 (\u0631\u0627\u0628\u0637 \u0623\u0648 \u0627\u0633\u0645 \u0645\u0633\u062A\u062E\u062F\u0645)",
+    placeholder: "linkedin.com/in/\u2026",
     value: contacts.linkedin,
     onChange: v => onContact("linkedin", v)
   }), /*#__PURE__*/React.createElement(VInput, {
     C: C,
     field: "twitter",
-    label: "إكس / تويتر (اسم المستخدم)",
+    label: "\u0625\u0643\u0633 / \u062A\u0648\u064A\u062A\u0631 (\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645)",
     placeholder: "@username",
     value: contacts.twitter,
     onChange: v => onContact("twitter", v)
   }), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "جهة التواصل (للمتوفى أو كبير السن)"), /*#__PURE__*/React.createElement(PocPicker, {
+  }, "\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 (\u0644\u0644\u0645\u062A\u0648\u0641\u0649 \u0623\u0648 \u0643\u0628\u064A\u0631 \u0627\u0644\u0633\u0646)"), /*#__PURE__*/React.createElement(PocPicker, {
     C: C,
     people: people,
     value: person.poc,
@@ -4349,10 +4405,10 @@ function EditPanel({
   })) : /*#__PURE__*/React.createElement(LockedHint, {
     C: C,
     onUnlock: onUnlock,
-    text: "تحرير تواريخ الميلاد وبيانات التواصل متاح في الوضع العائلي فقط."
+    text: "\u062A\u062D\u0631\u064A\u0631 \u062A\u0648\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A \u0641\u0642\u0637."
   }), /*#__PURE__*/React.createElement("label", {
     style: label
-  }, "ملاحظة (الفرع، معلومات إضافية…)"), /*#__PURE__*/React.createElement("input", {
+  }, "\u0645\u0644\u0627\u062D\u0638\u0629 (\u0627\u0644\u0641\u0631\u0639\u060C \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0625\u0636\u0627\u0641\u064A\u0629\u2026)"), /*#__PURE__*/React.createElement("input", {
     value: person.note,
     onChange: e => onNote(e.target.value),
     style: inp
@@ -4366,24 +4422,24 @@ function EditPanel({
   }, /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => onAddParent("m")
-  }, "+ والد"), /*#__PURE__*/React.createElement("span", {
+  }, "+ \u0648\u0627\u0644\u062F"), /*#__PURE__*/React.createElement("span", {
     style: familyMode ? {} : {
       opacity: 0.45
     }
   }, /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: familyMode ? () => onAddParent("f") : onUnlock
-  }, "+ والدة")), /*#__PURE__*/React.createElement(Btn, {
+  }, "+ \u0648\u0627\u0644\u062F\u0629")), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: () => onAddChild("m")
-  }, "+ ابن"), /*#__PURE__*/React.createElement("span", {
+  }, "+ \u0627\u0628\u0646"), /*#__PURE__*/React.createElement("span", {
     style: familyMode ? {} : {
       opacity: 0.45
     }
   }, /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: familyMode ? () => onAddChild("f") : onUnlock
-  }, "+ بنت")), /*#__PURE__*/React.createElement("span", {
+  }, "+ \u0628\u0646\u062A")), /*#__PURE__*/React.createElement("span", {
     style: familyMode || person.gender === "f" ? {} : {
       opacity: 0.45
     }
@@ -4397,7 +4453,7 @@ function EditPanel({
       marginBottom: 10,
       lineHeight: 1.8
     }
-  }, "🔒 إضافة الإناث (والدة، بنت، زوجة) تظهر في الوضع العائلي فقط — اضغط أحد الأزرار الباهتة لإدخال رمز العائلة."), familyMode && /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDD12 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0625\u0646\u0627\u062B (\u0648\u0627\u0644\u062F\u0629\u060C \u0628\u0646\u062A\u060C \u0632\u0648\u062C\u0629) \u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A \u0641\u0642\u0637 \u2014 \u0627\u0636\u063A\u0637 \u0623\u062D\u062F \u0627\u0644\u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u0628\u0627\u0647\u062A\u0629 \u0644\u0625\u062F\u062E\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u0639\u0627\u0626\u0644\u0629."), familyMode && /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 10
     }
@@ -4405,7 +4461,7 @@ function EditPanel({
     C: C,
     active: showSpousePick,
     onClick: () => setShowSpousePick(v => !v)
-  }, "⚭ ربط ", person.gender === "f" ? "زوج" : "زوجة", " من الشجرة"), showSpousePick && /*#__PURE__*/React.createElement("div", {
+  }, "\u26AD \u0631\u0628\u0637 ", person.gender === "f" ? "زوج" : "زوجة", " \u0645\u0646 \u0627\u0644\u0634\u062C\u0631\u0629"), showSpousePick && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8
     }
@@ -4416,7 +4472,7 @@ function EditPanel({
       marginBottom: 6,
       lineHeight: 1.7
     }
-  }, "للزواج من داخل العائلة: ابحث عن ", person.gender === "f" ? "الزوج" : "الزوجة", " الموجود", person.gender === "f" ? "" : "ة", " في الشجرة بدل إنشاء شخص جديد."), /*#__PURE__*/React.createElement(SpousePicker, {
+  }, "\u0644\u0644\u0632\u0648\u0627\u062C \u0645\u0646 \u062F\u0627\u062E\u0644 \u0627\u0644\u0639\u0627\u0626\u0644\u0629: \u0627\u0628\u062D\u062B \u0639\u0646 ", person.gender === "f" ? "الزوج" : "الزوجة", " \u0627\u0644\u0645\u0648\u062C\u0648\u062F", person.gender === "f" ? "" : "ة", " \u0641\u064A \u0627\u0644\u0634\u062C\u0631\u0629 \u0628\u062F\u0644 \u0625\u0646\u0634\u0627\u0621 \u0634\u062E\u0635 \u062C\u062F\u064A\u062F."), /*#__PURE__*/React.createElement(SpousePicker, {
     C: C,
     people: people,
     person: person,
@@ -4441,7 +4497,7 @@ function EditPanel({
       fontWeight: 600,
       marginBottom: 16
     }
-  }, "عرض الفرع دائريًا"), (parents.length > 0 || children.length > 0 || spouses.length > 0) && /*#__PURE__*/React.createElement("div", {
+  }, "\u0639\u0631\u0636 \u0627\u0644\u0641\u0631\u0639 \u062F\u0627\u0626\u0631\u064A\u064B\u0627"), (parents.length > 0 || children.length > 0 || spouses.length > 0) && /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 16
     }
@@ -4452,7 +4508,7 @@ function EditPanel({
       marginBottom: 8,
       fontWeight: 700
     }
-  }, "الروابط"), parents.map(e => /*#__PURE__*/React.createElement(EdgeRow, {
+  }, "\u0627\u0644\u0631\u0648\u0627\u0628\u0637"), parents.map(e => /*#__PURE__*/React.createElement(EdgeRow, {
     key: e.id,
     C: C,
     kind: personOf(e.from)?.gender === "f" ? "والدة" : "والد",
@@ -4490,7 +4546,7 @@ function EditPanel({
       fontSize: 14,
       fontWeight: 600
     }
-  }, "حذف هذا الشخص"));
+  }, "\u062D\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u0634\u062E\u0635"));
 }
 function EdgeRow({
   C,
@@ -4528,7 +4584,7 @@ function EdgeRow({
       cursor: "pointer",
       fontSize: 12
     }
-  }, "إزالة الرابط"));
+  }, "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0631\u0627\u0628\u0637"));
 }
 function OverlayShell({
   C,
@@ -4565,7 +4621,7 @@ function OverlayShell({
   }, title), /*#__PURE__*/React.createElement(Btn, {
     C: C,
     onClick: onClose
-  }, "عودة للشجرة")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0639\u0648\u062F\u0629 \u0644\u0644\u0634\u062C\u0631\u0629")), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       overflowY: "auto",
@@ -4636,7 +4692,7 @@ function StatsOverlay({
   };
   return /*#__PURE__*/React.createElement(OverlayShell, {
     C: C,
-    title: "إحصائيات العائلة",
+    title: "\u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0627\u0644\u0639\u0627\u0626\u0644\u0629",
     onClose: onClose
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4650,39 +4706,39 @@ function StatsOverlay({
     style: num
   }, people.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "فردًا")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0641\u0631\u062F\u064B\u0627")), /*#__PURE__*/React.createElement("div", {
     style: tile
   }, /*#__PURE__*/React.createElement("div", {
     style: num
   }, people.length - deceased.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "على قيد الحياة")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0639\u0644\u0649 \u0642\u064A\u062F \u0627\u0644\u062D\u064A\u0627\u0629")), /*#__PURE__*/React.createElement("div", {
     style: tile
   }, /*#__PURE__*/React.createElement("div", {
     style: num
   }, deceased.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "متوفون")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0645\u062A\u0648\u0641\u0648\u0646")), /*#__PURE__*/React.createElement("div", {
     style: tile
   }, /*#__PURE__*/React.createElement("div", {
     style: num
   }, withPhoto.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "لديهم صور")), /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u062F\u064A\u0647\u0645 \u0635\u0648\u0631")), /*#__PURE__*/React.createElement("div", {
     style: tile
   }, /*#__PURE__*/React.createElement("div", {
     style: num
   }, withDob.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "سُجل ميلادهم")), familyMode && /*#__PURE__*/React.createElement("div", {
+  }, "\u0633\u064F\u062C\u0644 \u0645\u064A\u0644\u0627\u062F\u0647\u0645")), familyMode && /*#__PURE__*/React.createElement("div", {
     style: tile
   }, /*#__PURE__*/React.createElement("div", {
     style: num
   }, males.length, " / ", females.length), /*#__PURE__*/React.createElement("div", {
     style: lbl
-  }, "ذكور / إناث"))), /*#__PURE__*/React.createElement("div", {
+  }, "\u0630\u0643\u0648\u0631 / \u0625\u0646\u0627\u062B"))), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "الأفراد في كل جيل"), genRows.map(([g, n]) => /*#__PURE__*/React.createElement("div", {
+  }, "\u0627\u0644\u0623\u0641\u0631\u0627\u062F \u0641\u064A \u0643\u0644 \u062C\u064A\u0644"), genRows.map(([g, n]) => /*#__PURE__*/React.createElement("div", {
     key: g,
     style: {
       display: "flex",
@@ -4721,12 +4777,12 @@ function StatsOverlay({
     }
   }, n))), familyMode ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "أكبر الأحياء سنًا"), living.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u0623\u0643\u0628\u0631 \u0627\u0644\u0623\u062D\u064A\u0627\u0621 \u0633\u0646\u064B\u0627"), living.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: C.sub
     }
-  }, "لا توجد تواريخ ميلاد مسجلة للأحياء بعد."), living.map(p => /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0648\u0627\u0631\u064A\u062E \u0645\u064A\u0644\u0627\u062F \u0645\u0633\u062C\u0644\u0629 \u0644\u0644\u0623\u062D\u064A\u0627\u0621 \u0628\u0639\u062F."), living.map(p => /*#__PURE__*/React.createElement("div", {
     key: p.id,
     style: {
       display: "flex",
@@ -4743,14 +4799,14 @@ function StatsOverlay({
       color: C.gold,
       fontWeight: 700
     }
-  }, ageOf(p), " سنة تقريبًا"))), /*#__PURE__*/React.createElement("div", {
+  }, ageOf(p), " \u0633\u0646\u0629 \u062A\u0642\u0631\u064A\u0628\u064B\u0627"))), /*#__PURE__*/React.createElement("div", {
     style: sect
-  }, "أعياد ميلاد خلال ٣٠ يومًا"), upcoming.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u0623\u0639\u064A\u0627\u062F \u0645\u064A\u0644\u0627\u062F \u062E\u0644\u0627\u0644 \u0663\u0660 \u064A\u0648\u0645\u064B\u0627"), upcoming.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: C.sub
     }
-  }, "لا أعياد ميلاد قادمة (تُحسب لمن سُجل شهر ميلادهم)."), upcoming.map(p => /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627 \u0623\u0639\u064A\u0627\u062F \u0645\u064A\u0644\u0627\u062F \u0642\u0627\u062F\u0645\u0629 (\u062A\u064F\u062D\u0633\u0628 \u0644\u0645\u0646 \u0633\u064F\u062C\u0644 \u0634\u0647\u0631 \u0645\u064A\u0644\u0627\u062F\u0647\u0645)."), upcoming.map(p => /*#__PURE__*/React.createElement("div", {
     key: p.id,
     style: {
       display: "flex",
@@ -4762,7 +4818,7 @@ function StatsOverlay({
       marginBottom: 6,
       fontSize: 14
     }
-  }, /*#__PURE__*/React.createElement("span", null, "🎂 ", p.name), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, "\uD83C\uDF82 ", p.name), /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.sub
     }
@@ -4776,7 +4832,7 @@ function StatsOverlay({
       borderRadius: 8,
       padding: "10px 12px"
     }
-  }, "🔒 إحصائيات الأعمار وأعياد الميلاد والإناث تظهر في الوضع العائلي."));
+  }, "\uD83D\uDD12 \u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0627\u0644\u0623\u0639\u0645\u0627\u0631 \u0648\u0623\u0639\u064A\u0627\u062F \u0627\u0644\u0645\u064A\u0644\u0627\u062F \u0648\u0627\u0644\u0625\u0646\u0627\u062B \u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u0626\u0644\u064A."));
 }
 function GalleryOverlay({
   C,
@@ -4797,7 +4853,7 @@ function GalleryOverlay({
       fontSize: 14,
       marginTop: 30
     }
-  }, "لا توجد صور بعد."), /*#__PURE__*/React.createElement("div", {
+  }, "\u0644\u0627 \u062A\u0648\u062C\u062F \u0635\u0648\u0631 \u0628\u0639\u062F."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fill, minmax(108px, 1fr))",
@@ -4842,7 +4898,7 @@ function GalleryOverlay({
       fontSize: 12,
       marginTop: 14
     }
-  }, "اضغط أي صورة للانتقال إلى صاحبها في الشجرة"));
+  }, "\u0627\u0636\u063A\u0637 \u0623\u064A \u0635\u0648\u0631\u0629 \u0644\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0635\u0627\u062D\u0628\u0647\u0627 \u0641\u064A \u0627\u0644\u0634\u062C\u0631\u0629"));
 }
 (async () => {
   try {
